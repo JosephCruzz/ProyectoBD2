@@ -4,12 +4,15 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import Firebird from 'node-firebird';
 import { Buffer } from 'node:buffer';
+import syncPgRoute from './server/syncPostgresRoute.js';
+
 
 dotenv.config({ path: new URL('./.env', import.meta.url).pathname });
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.listen(8080, () => console.log('API escuchando en :8080'));
 
 const baseOptions = {
     host: process.env.FB_HOST || '127.0.0.1',
