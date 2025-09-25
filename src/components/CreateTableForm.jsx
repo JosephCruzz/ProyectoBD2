@@ -51,7 +51,6 @@ export default function CreateTableForm({ onCancel, onCreate }) {
                 return `  "${r.name.trim()}" ${typeStr}${notNull}${def}`;
             });
 
-        // Primary key (simple)
         const pkCols = rows.filter(r => r.pk && r.name && r.name.trim()).map(r => `"${r.name.trim()}"`);
         if (pkCols.length === 1) {
             const firstIdx = rows.findIndex(r => r.pk && r.name && r.name.trim());

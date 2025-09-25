@@ -7,6 +7,7 @@ import { runSql } from './api';
 import CreateTableForm from './components/CreateTableForm.jsx';
 import CreateViewForm from './components/CreateViewForm.jsx';
 import './styles.css';
+import SyncAPostgres from './components/SyncAPostgres';
 
 function App() {
     const [conn, setConn] = useState(null);
@@ -71,6 +72,16 @@ function App() {
                 ) : (
                     <div style={{ color: '#666', marginBottom: 8 }}>Seleccione un objeto o ejecute SQL.</div>
                 )}
+
+                {/* Mostrar UI de sincronización cuando el usuario elige "sync" */}
+                {selected?.kind === 'sync' && (
+                    <SyncAPostgres
+                        open={true}
+                        firebirdConnHeaders={conn}
+                        onClose={() => setSelected(null)}
+                    />
+                )}
+
                 <DdlPanel conn={conn} selected={selected} />
                 <SqlRunner conn={conn} />
             </div>
