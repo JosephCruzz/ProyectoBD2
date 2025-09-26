@@ -135,12 +135,12 @@ export default function DdlPanel({ conn, selected }) {
         }
     }
 
-            function ErrorBoundary({ children }) {
-                    const [error, setError] = useState(null);
-                    return error
-                        ? <div style={{ color: '#c00', padding: 8 }}>No se pudo cargar el diagrama.</div>
-                            : <BoundaryInner onError={setError} resetKey="er">{children}</BoundaryInner>;
-                }
+    function ErrorBoundary({ children }) {
+        const [error, setError] = useState(null);
+        return error
+            ? <div style={{ color: '#c00', padding: 8 }}>No se pudo cargar el diagrama.</div>
+            : <BoundaryInner onError={setError} resetKey="er">{children}</BoundaryInner>;
+    }
     function BoundaryInner({ children, onError, resetKey }) {
         return (
             <ErrorCatcher onError={onError} resetKey={resetKey}>
@@ -150,43 +150,43 @@ export default function DdlPanel({ conn, selected }) {
     }
 
     class ErrorCatcher extends React.Component {
-            constructor(props) {
-                        super(props);
-                        this.state = { hasError: false, error: null };
-                    }
-            static getDerivedStateFromError(error) { return { hasError: true, error }; }
-            componentDidCatch(err, info) {
-                try {
-                    this.props.onError?.(err, info);
-                } catch {
-                }
-            }
-            componentDidUpdate(prevProps) {
-                if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
-                    this.setState({ hasError: false, error: null });
-                }
-            }
-            render() {
-                if (this.state.hasError) {
-                    return <div style={{ color: '#c00', padding: 8 }}>No se pudo cargar el diagrama.</div>;
-                }
-                return this.props.children;
+        constructor(props) {
+            super(props);
+            this.state = { hasError: false, error: null };
+        }
+        static getDerivedStateFromError(error) { return { hasError: true, error }; }
+        componentDidCatch(err, info) {
+            try {
+                this.props.onError?.(err, info);
+            } catch {
             }
         }
-
-        if (selected && selected.kind === 'er') {
-                if (!conn) {
-                        return <div style={{ padding: 8, textAlign: 'left' }}>Seleccione una conexión para ver el diagrama.</div>;
-                    }
-                    return (
-                        <div style={{ height: '70vh', minHeight: 400, position: 'relative' }}>
-                                <ErrorBoundary key="er">
-                                    {}
-                                    <ERDiagram conn={conn} />
-                                </ErrorBoundary>
-                            </div>
-                    );
+        componentDidUpdate(prevProps) {
+            if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
+                this.setState({ hasError: false, error: null });
             }
+        }
+        render() {
+            if (this.state.hasError) {
+                return <div style={{ color: '#c00', padding: 8 }}>No se pudo cargar el diagrama.</div>;
+            }
+            return this.props.children;
+        }
+    }
+
+    if (selected && selected.kind === 'er') {
+        if (!conn) {
+            return <div style={{ padding: 8, textAlign: 'left' }}>Seleccione una conexión para ver el diagrama.</div>;
+        }
+        return (
+            <div style={{ height: '70vh', minHeight: 400, position: 'relative' }}>
+                <ErrorBoundary key="er">
+                    {}
+                    <ERDiagram conn={conn} />
+                </ErrorBoundary>
+            </div>
+        );
+    }
 
     if (!selected) return <div />;
 

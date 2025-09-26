@@ -4,15 +4,12 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import Firebird from 'node-firebird';
 import { Buffer } from 'node:buffer';
-import syncPgRoute from './server/syncPostgresRoute.js';
-
 
 dotenv.config({ path: new URL('./.env', import.meta.url).pathname });
 
 const app = express();
 app.use(cors());
 app.use(express.json());
-app.listen(8080, () => console.log('API escuchando en :8080'));
 
 const baseOptions = {
     host: process.env.FB_HOST || '127.0.0.1',
@@ -52,7 +49,7 @@ function runQuery(sql, params = [], optionsOverride = {}) {
         Firebird.attach(options, (err, db) => {
             if (err) return reject(err);
             db.query(sql, params, (qErr, result) => {
-                    db.detach(() => {
+                db.detach(() => {
 
                     if (qErr) return reject(qErr);
                     resolve(result);
@@ -107,7 +104,7 @@ app.get('/api/metadata/views', async (req, res) => {
         from rdb$relations r
         where coalesce(r.rdb$system_flag,0)=0 and r.rdb$view_blr is not null
         order by name
-   `;
+    `;
     try {
         const rows = await runQuery(sql, [], connOverrideFromReq(req));
         res.json(rows.map(r => ({ name: r.name })));

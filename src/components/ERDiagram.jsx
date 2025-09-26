@@ -27,7 +27,6 @@ export default function DiagramaER({ conn }) {
             try {
                 let erModel = await obtenerModeloER(conn, { includeSystem: false });
 
-                // fallback: si no hay modelo, intentar obtener solo nombres de tablas
                 if (!erModel || Object.keys(erModel.tables || {}).length === 0) {
                     const tables = await listTables(conn, { system: false });
                     const tableNames = tables
@@ -43,7 +42,7 @@ export default function DiagramaER({ conn }) {
                         tableNames.forEach(name => {
                             erModel.tables[name] = {
                                 name: name,
-                                columns: [] // sin columnas por ahora
+                                columns: [] // se crea tablas si ecnuentra tablas no necesariamente columnas
                             };
                         });
                     }

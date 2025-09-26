@@ -160,7 +160,6 @@ export async function getTableDDL(conn, name) {
     return res.text();
 }
 
-
 //nuevo proyecto
 
 export async function obtenerModeloER(conn, { incluirSistema = false } = {}) {
@@ -187,6 +186,7 @@ export async function obtenerModeloER(conn, { incluirSistema = false } = {}) {
         ORDER BY NOMBRE_TABLA, POS
     `;
 
+    // Consulta para obtener claves primarias
     const sqlPK = `
         SELECT
             TRIM(rc.RDB$RELATION_NAME) AS NOMBRE_TABLA,
@@ -198,6 +198,7 @@ export async function obtenerModeloER(conn, { incluirSistema = false } = {}) {
         ORDER BY NOMBRE_TABLA, POS
     `;
 
+    // Consulta para obtener claves foráneas
     const sqlFK = `
         SELECT
             TRIM(fk.RDB$RELATION_NAME) AS TABLA_FK,
@@ -223,6 +224,7 @@ export async function obtenerModeloER(conn, { incluirSistema = false } = {}) {
         runSql(sqlFK, conn),
     ]);
 
+    // Funcin para normalizar filas en función de las columnas
     const normalizarFilas = (res) => {
         const indice = {};
         (res?.columns || []).forEach((c, i) => {
@@ -256,6 +258,7 @@ export async function obtenerModeloER(conn, { incluirSistema = false } = {}) {
     const pk = normalizarFilas(resPK);
     const fk = normalizarFilas(resFK);
 
+    // Construir la estructura del modelo
     const modelo = { tables: {}, relations: [] };
 
     tablas.forEach((t) => {
@@ -293,45 +296,3 @@ export async function obtenerModeloER(conn, { incluirSistema = false } = {}) {
 
     return modelo;
 }
-//no funciona la cosa esta verificar fallo de conexion dependecias no se que puercas
-export async function syncToPostgres(firebirdConnHeaders, pgConn, options = {}) {
-    const {
-        includeData = true,
-        dropIfExists = false,
-        targetSchema = 'public'
-    } = options;
-
-    const res = await fetch('/api/sync/postgres', {
-        method: 'POST',
-        headers: withConnHeaders(firebirdConnHeaders),
-        body: JSON.stringify({
-            pg: {
-                host: pgConn?.host,
-                port: pgConn?.port ?? 5432,
-                database: pgConn?.database,
-                user: pgConn?.user,
-                password: pgConn?.password,
-                ssl: !!pgConn?.ssl
-            },
-            options: { includeData, dropIfExists, targetSchema }
-        })
-    });
-
-    let data;
-    try {
-        data = await res.json();
-    } catch {
-        const txt = await res.text().catch(() => '');
-        if (!res.ok) {
-            throw new Error(txt || 'Error de sincronización a PostgreSQL');
-        }
-        data = {};
-    }
-
-    if (!res.ok) {
-        throw new Error(data?.error || 'Error de sincronización a PostgreSQL');
-    }
-    return data;
-}
-
-

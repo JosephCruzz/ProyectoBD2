@@ -33,7 +33,7 @@ export default function ConnectionManager({ current, onSelect }) {
                 password: current.password || 'masterkey',
             });
         } else {
-            // Si name cambió, tambien reflejarlo
+            // Si name cambió, también reflejarlo
             setForm(f => ({ ...f, name: current.name || f.name || '' }));
         }
     }, [currKey]);

@@ -11,7 +11,6 @@ const groups = [
     { key: 'sequences', label: 'Secuencias' },
     { key: 'indexes', label: 'Índices' },
     { key: 'er', label: 'Diagrama ER' },
-    { key: 'sync', label: 'Sincronizacion'},
 ];
 
 
@@ -36,15 +35,12 @@ export default function ObjectBrowser({ conn, onSelect }) {
             if (kind === 'triggers') data = await listTriggers(conn);
             if (kind === 'sequences') data = await listSequences(conn);
             if (kind === 'indexes') data = await listIndexes(conn);
-                        if (kind === 'er') {
-                                data = [{ name: 'Abrir Diagrama…' }];
-                                    if (typeof onSelect === 'function') {
-                                        onSelect({ kind: 'er', name: null });
-                                    }
-                            }
-                        if (kind === 'sync') {
-                            data = [{name: 'Sincronizar a PostgrSQL' }]
-                        }
+            if (kind === 'er') {
+                data = [{ name: 'Abrir Diagrama…' }];
+                if (typeof onSelect === 'function') {
+                    onSelect({ kind: 'er', name: null });
+                }
+            }
         } catch (e) {
             console.error(e);
             data = [];

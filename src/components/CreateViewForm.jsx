@@ -37,15 +37,15 @@ export default function CreateViewForm({ onCancel, onCreate, conn }) {
             try {
                 const cols = await getTableColumns(baseTable, conn);
                 if (!cancelled) {
-                  const safe = Array.isArray(cols) ? cols : [];
-                  setAvailableCols(safe);
-                  setSelectedCols(safe.map(c => c.name));
+                    const safe = Array.isArray(cols) ? cols : [];
+                    setAvailableCols(safe);
+                    setSelectedCols(safe.map(c => c.name));
                 }
             } catch (e) {
                 console.error(e);
                 if (!cancelled) {
-                  setAvailableCols([]);
-                  setSelectedCols([]);
+                    setAvailableCols([]);
+                    setSelectedCols([]);
                 }
             }
         }
